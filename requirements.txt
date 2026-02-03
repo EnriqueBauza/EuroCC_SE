@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+elasticsearch>=8,<9
+sentence-transformers
+numpy
+requests>=2.32.0
+

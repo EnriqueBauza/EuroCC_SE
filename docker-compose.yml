@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.3
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # 🔹 ONE-SHOT INDEX CREATION
+  es-indexer:
+    build: .
+    container_name: es-indexer
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ES_HOST=http://elasticsearch:9200
+    command: >
+      sh -c "
+      echo 'Starting ES indexing...' &&
+      python scripts/reindex_from_jsonl.py &&
+      echo 'Indexing finished.'
+      "
+    restart: "no"
+
+  # 🔹 SEARCH API
+  eurocc-search-engine:
+    build: .
+    container_name: eurocc-search-engine
+    depends_on:
+      - elasticsearch
+      - es-indexer
+    environment:
+      - ES_HOST=http://elasticsearch:9200
+    ports:
+      - "8000:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - ./app:/app/app
+      - ./models:/app/models
+
+volumes:
+  es_data:
+
+
