@@ -1,5 +1,11 @@
+.git
 __pycache__/
 *.pyc
-.git
-.gitignore
+*.pyo
+*.log
+.venv
 .env
+node_modules
+data/
+.cache/
+.gitignore

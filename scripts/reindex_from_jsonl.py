@@ -1,7 +1,8 @@
 import json
 from elasticsearch import Elasticsearch, helpers
+import os
 
-ES_HOST = "http://elasticsearch:9200"
+ES_HOST = os.environ.get("ES_HOST", "http://elasticsearch:9200")
 INDEX = "merits"
 JSONL_FILE = "/app/merits.jsonl"
 
